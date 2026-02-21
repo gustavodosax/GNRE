@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
 
+        // Trust Heroku's load balancer (SSL termination proxy)
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'company.context' => EnsureCurrentCompany::class,
             'company.role' => EnsureCompanyRole::class,
