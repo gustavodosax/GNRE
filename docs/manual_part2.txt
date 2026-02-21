@@ -1,0 +1,839 @@
+ 
+ 
+ 7  
+3.3. Modelo Operacional  
+ 
+A forma de processamento das solicitações d e serviços no projeto GNRE Online pode ser 
+síncrona, caso o atendimento da solicitação de serviço seja realizada na mesma conexão, ou 
+assíncrona, quando o processamento do serviço solicitado não é atendido na mesma conexão, 
+nesta situação torna -se necessár ia a realização de mais uma conexão para a obtenção do 
+resultado do processamento.  
+  
+As solicitações de serviços que exigem processamento intenso serão executadas de forma 
+assíncrona e as demais solicitações de serviços de forma síncrona.  
+  
+Assim, os ser viços da GNRE Online serão implementados da seguinte forma:  
+ 
+Serviço  Implementação  
+Consulta de Regras de Preenchimento  Síncrona  
+Recepção de Lote  de GNRE  Assíncrona  
+Consulta Processamento de Lote  de GNRE  Síncrona  
+Recepção de Lote de consulta de GNRE  Assíncrona  
+Consulta Processamento de Lote de consulta de GNRE  Síncrona  
+ 
+ 
+ 
+ 
+3.3.1.  Serviços Síncronos  
+ 
+As solicitações de serviços de implementação síncrona são processadas 
+imediatamente e o resultado do processamento é obtido em uma única conexão.  
+  
+Abaixo, o flu xo simplificado de funcionamento:  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Etapas do processo ideal:  
+  
+(1) O aplicativo da empresa inicia a conexão enviando uma mensagem de solicitação 
+de serviço para o Web Service ;  
+ 
+(2) O Web Service  recebe a mensagem de solicitação de serviço e encaminha a o 
+aplicativo da GNRE que irá processar o serviço solicitado;  Empresa  
+ 
+Aplicativo  
+Cliente   
+Web Service  Portal GNRE  
+(2) Solicitação de Serviço  
+(3) Resultado   
+Process amento 
+de Serviços  (1) Solicitação de Serviço  
+(4) Resultado   
+ 
+ 8  
+(3) O aplicativo da GNRE recebe a mensagem de solicitação de serviço e realiza o 
+processamento, devolvendo uma mensagem de resultado do processamento ao Web 
+Service ;  
+ 
+(4) O Web Service  recebe a mensage m de resultado do processamento e o 
+encaminha ao aplicativo da empresa;  
+ 
+ 
+3.3.2.  Serviços Assíncronos  
+ 
+As solicitações de serviços de implementação assíncrona são processadas de forma 
+distribuída por vários processos e o resultado do processamento somente é obti do na 
+segunda conexão.  
+  
+Abaixo, o fluxo simplificado de funcionamento:  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Etapas do processo ideal:  
+  
+(1) O aplicativo da empresa inicia a conexão enviando uma mensagem de solicitação 
+de serviço para o Web Service  de recepção de solici tação de serviços;  
+ Portal GNRE  Empresa  
+Envio de 
+Solicitação 
+de Serviços  Web Service  
+ 
+Recebe Solicitação 
+de Serviços  
+ 
+Processamento 
+de Serviços  (1) Solicitação de Serviço  
+(3) Recibo  (2) Solicitação de Servi ço THREADS  
+(5) 
+(6) 
+Serviços Processados  
+ 
+Web Service  
+ 
+Consulta Recibo  (9) Resultado processamento   
+Fila de 
+Recibos  
+(7) (4) 
+ 
+Consulta 
+Recibo  (8) Consulta Recibo  
+(10) Resultado   
+ 
+ 9 (2) O Web Service  de recepção de solicitação de serviços recebe a mensagem de 
+solicitação de serviço e armazena os serviços solicitados, gerando um número de 
+recibo associado ao CNPJ do transmissor obtido do certificado digital do transmis sor; 
+ 
+(3) O Web Service  de recepção de solicitação de serviço retorna o recibo da 
+solicitação de serviço e a data e hora de recebimento da mensagem no Web Service ;  
+ 
+(4) O aplicativo da empresa recebe o recibo e o coloca na fila de recibos de serviços 
+solicitados e ainda não processados e, caso não exista outra mensagem, encerra a 
+conexão;  
+ 
+(5) No Portal da GNRE os serviços armazenados são processados em paralelo a 
+partir do momento em que é gerado o recibo;  
+ 
+(6) O serviço processado pelo aplicativo da GNRE é colocado com  status de 
+“processado”;  
+ 
+(7) O aplicativo da empresa retira um recibo da fila de recibos de serviços solicitados;  
+ 
+(8) O aplicativo do contribuinte envia uma consulta de recibo, iniciando uma conexão 
+com o Web Service  “Consulta Processamento de Lote”;  
+ 
+(9) O Web S ervice  “Consulta Processamento de Lote” recebe a mensagem de 
+consulta recibo e localiza o resultado de processamento da solicitação de serviço;  
+ 
+(10) O Web Service   “Consulta Processamento de Lote”  devolve  o resultado do 
+processamento ao aplicativo da empres a;  
+ 
+(11) O aplicativo da empresa recebe a mensagem de resultado do processamento e, 
+caso não exista outra mensagem, encerra a conexão.  
+ 
+ 
+3.4. Padrão de Mensagens dos Web Services  
+ 
+As chamadas dos Web Services  disponibilizadas pelo  Portal da GNRE e os respectivos 
+resultados do processamento são realizados através das mensagens com o seguinte padrão:  
+ 
+Padrão de Mensagem de chamada/retorno de Web Service  
+VersaoDados  Estrutura XML definida na documentação do Web Service  
+gnreCabecMsg (SOAP Header)  Área de Dados (SOAP Body)  
+ 
+ versaoDados  – versão do leiaute da estrutura XML informado na área de dados.  
+ Área de Dados – estrutura XML variável definida na documentação do Web Service  
+acessado.  
+ 
+ 
+  
+ 
+ 10  
+3.4.1.  Informação de Controle e Área de Dados das Mensagens  
+ 
+A identificação da versã o da mensagem XML submetida ao Web Service  será 
+realizada através do campo versaoDados  informado no elemento gnreCabecMsg  do SOAP 
+Header:  
+ 
+<soap12:Header>  
+  <gnreCabecMsg xmlns= ”http://www.gnre.pe.gov.br/wsdl/GnreLoteRecepcao ”>  
+    <versaoDados>string</v ersaoDados>  
+  </gnreCabecMsg >  
+ </soap12:Header>  
+ 
+ 
+A informação armazenada na área de dados é um documento XML que deve atender 
+o leiaute definido na documentação do Web Service  acessado:  
+ 
+<soap12:Body>  
+  <gnreLoteRecepcaoResponse  
+    xmlns= ”http://www .gnre.pe.gov.br/wsdl/GnreLoteRecepcao ”>  
+     <gnreRetornoMsg>string</ gnreRetornoMsg >  
+  </gnreLoteRecepcaoResponse >  
+ 
+ 
+ 
+ 
+3.4.2.  Validação da Estrutura XML das Mensagens dos Web Services   
+ 
+As informações são enviadas ou recebidas dos Web Services  através de m ensagens 
+no padrão XML definido na documentação de cada Web Service.  
+  
+As alterações de leiaute e da estrutura de dados XML realizadas nas mensagens são 
+controladas através da atribuição de um número de versão para a mensagem.  
+  
+Um Schema XML é uma lingua gem que define o conteúdo do documento XML, 
+descrevendo os seus elementos e a sua organização, além de estabelecer regras de 
+preenchimento de conteúdo e de obrigatoriedade de cada elemento ou grupo de 
+informação.  
+  
+A validação da estrutura XML da mensagem é realizada por um analisador sintático 
+(parser) que verifica se a mensagem atende as definições e regras de seu Schema XML.  
+  
+Qualquer divergência da estrutura XML da mensagem em relação ao seu Schema 
+XML, provoca um erro de validação do Schema XML.  
+  
+A primeira condição para que a mensagem seja validada com sucesso é que ela seja 
+submetida ao Schema XML correto.  
+   
+ 
+ 11 Assim, os aplicativos da empresa devem estar preparados para gerar as mensagens 
+no leiaute em vigor, devendo ainda informar a versão do leiau te da estrutura XML da 
+mensagem no campo versaoDados  da área de cabeçalho da mensagem.  
+ 
+ 
+3.4.3.  Schemas XML das Mensagens dos Web Services   
+ 
+Toda mudança de leiaute das mensagens dos Web Services  implica na atualização 
+do seu respectivo Schema  XML.  
+  
+A identific ação da versão dos Schemas  será realizada com o acréscimo do número 
+da versão no nome do arquivo, precedida do literal ‘_v’, como segue, por exemplo:  
+  
+ lote_gnre_v 2.00.xsd (Lote do Portal da GNRE);  
+ consulta_config_uf_v1.00.xsd   (Consulta de configurações  das UF’s )  
+ ret_config_gnre_uf_v1.00.xsd (Retorno da Solicitação das Configurações da U F no 
+Portal GNRE ); 
+ tiposBasicoGNRE_v1.00.xsd (tipos  básicos da GNRE, versão 1.00).  
+ tiposBasicoGNRE_v2.00.xsd  (tipos  básicos da GNRE, versão 2.00).  
+ lote_consulta_guia_v2. 00.xsd  (consulta de GNRE).  
+ 
+A maioria dos Schemas  XML da GNRE utiliza as definições de tipos básicos ou tipos 
+complexos que estão definidos em outros Schemas  XML (ex.: tiposBasico_v1.00.xsd, etc.). 
+Nestes casos, a modificação de versão do Schema básico ser á repercutida no Schema  
+principal.  
+ 
+Por exemplo, o tipo numérico de 15 posições com 2 decimais é definido no Schema 
+tiposBasico_v1.00.xsd. Caso ocorra alguma modificação na definição deste tipo, todos os 
+Schemas  que utilizam este tipo básico devem ter a su a versão atualizada, e as 
+declarações “import” ou “include” devem ser atualizadas com o nome do Schema  básico 
+atualizado.  
+ 
+As modificações de leiaute das mensagens dos Web Services  podem ser causadas 
+por necessidades técnicas ou em razão da modificação de alguma legislação. As 
+modificações decorrentes de alteração da legislação deverão ser implementadas nos 
+prazos previstos no ato normativo que introduziu a alteração. As modificações de ordem 
+técnica serão divulgadas através dos SubGT’s ou pela Coordenação Técnica do Portal 
+GNRE da equipe de PE, e poderão ocorrer sempre que se fizerem necessárias.  
+ 
+ 
+ 
+4. Web Services  
+  
+Os Web Services  disponibilizam os serviços que serão utilizados pelos aplicativos das 
+empresas. O mecanismo de utilização dos Web Services  segue as seguintes premissas:  
+  
+ 
+ 12 a) É disponibilizado um Web Service  por serviço, existindo um método para cada tipo de serviço;  
+  
+b) Para os serviços assíncronos, o método de envio retorna uma mensagem de confirmação de 
+recebimento da solicitação de serviço com o reci bo, ou retorna uma mensagem de erro;  
+ 
+c) Para os serviços síncronos, o envio da solicitação e a obtenção do retorno serão realizados na 
+mesma conexão, através de um único método;  
+  
+d) O processo de utilização dos Web Services  sempre é iniciado pela empresa envia ndo uma 
+mensagem nos padrões XML e SOAP, através do protocolo SSL com autenticação mútua;  
+  
+e) A ocorrência de qualquer erro na validação dos dados recebidos interrompe o processo com a 
+disponibilização de uma mensagem contendo o código e a descrição do erro.  
+ 
+ 
+ 
+4.1. Web Service  – GnreRecepcaoLote  
+ 
+Transmissão de Lote de GNRE.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Função: serviço destinado à recepção de lote de GNRE.  
+Processo: assíncrono.  
+Método: processar.  
+Assinatura: GnreRecepcaoLote.wsdl.  
+ 
+4.1.1.  Leiaute Mensagem de Entrada  
+ 
+Entrada: Estrutura X ML com as guias a serem validadas nas UF’s.  
+ 
+Schema  XML: lote_gnre_v 2.00.xsd  
+Campo  Campo Pai  Ele Tipo Ocorr.  Tam.  Dec Descrição/Observação  
+Tlote_GNRE  -  - - - - TAG raiz  
+versao    A - - - Atributo da TA G raiz. Valor fixo: 2.00  
+Guias  Tlote_GNRE   - 1-1 - -  
+TDadosGNRE  guias   xml 1-* - - Conjunt o de guias (GNRE) transmitidas.  
+  
+ 
+ 
+  
+ 
+ 
+ 
+Cliente 
+GNRE  Empresa  
+Envio do lote de GNRE  processar  Web Ser vice: 
+GnreRecepcaoLote  
+Recibo  MSG   
+ 
+ 
+ 
+ 
+Aplicação  
+GNRE   
+Processamento  Proc Threads  Portal GNRE   
+ 
+ 13  
+4.1.2.  Leiaute Mensagem de Retorno  
+ 
+Retorno: Estrutura XML com a mensagem do resultado da transmissão.  
+Schema  XML:  lote_gnre_recibo_v1.00.xsd  
+ 
+Campo  Campo Pai  Tipo Ocorr.  Tam.  Dec Descrição/Observação  
+TretLote_GNRE  - - - - - TAG raiz  
+Ambiente  TretLote_GNRE  N 1-1 1 - Ambiente de recebimento:  
+1 – Produção  
+2 – Homologação  
+situacaoRecepcao  TretLote_GNRE   1-1    
+codigo  situacaoRecepcao  N 1-1 3  Código do retorno que indica a 
+situação da recepção do lote:  
+Vide Anexo I – quadros 1 e 2  
+descricao  situacaoRecepcao  A 1-1 1-
+255  Descrição literal do retorno  
+recibo  TretLote_GNRE  N 0-1   Dados do rec ibo do lote  
+numero  recibo  N 1-1 14 - Número do recibo gerado pelo 
+portal GNRE  
+dataHoraRecibo  recibo  D 1-1 - - Data e Hora do recebimento do 
+lote. 
+Formato: AAAA -MM-DD 
+HH:MM:SS  
+tempoEstimadoProc  recibo  N 1-1 6 - Tempo estimado para 
+processamento do lote e m ms  
+ 
+4.1.3.  Descrição do Processo de Recepção de Lotes  
+ 
+Este método é responsável por receber as mensagens de envio de lotes de GNRE e 
+iniciar os seus processamentos.  
+  
+Serão realizadas as validações e procedimentos que seguem.  
+ 
+4.1.4.  Validação da Transmissão  
+ 
+A val idação do certificado digital será feita pelo protocolo SSL , que verificará os 
+seguintes itens:  
+ Certificado de Transmissor Inválido:  
+o Certificado de Transmissor inexistente na mensagem;  
+o Se informado, Basic Constraint deve ser true (não pode ser Certificado  de 
+AC); 
+o KeyUsage não define “Autenticação Cliente ”; 
+ Validade do Certificado (data início e data fim);  
+ LCR do Certificado de Transmissor  
+o Falta o endereço da LCR (CRL DistributionPoint)  
+o LCR indisponível  
+o LCR inválida  
+ Certificado do Transmissor revogado;  
+ Certificado Raiz difere da “ICP-Brasil ”;  
+ 
+ 14  
+O portal verificará se há a extensão de CNPJ no certificado. Caso não seja um e -
+CNPJ, o portal retornará a mensagem com código 101  (Anexo I).  
+ 
+4.1.5.  Validação Inicial da Mensagem no Web Service  
+ 
+Se houver o CNPJ no certif icado digital, o portal verificará se esse CNPJ está 
+habilitado a usar o Web Service . Caso não esteja, o portal retornará a mensagem de 
+código 102.  
+ 
+A mensagem será descartada se o tamanho exceder o limite de 600 KB. A aplicação 
+da empresa não poderá permi tir a geração de mensagem com tamanho superior a 600 KB.  
+Caso isto ocorra, será devolvida a mensagem com código 103.  
+ 
+ 
+4.1.6.  Geração da Resposta com o Recibo  
+ 
+Não existindo qualquer problema nas validações acima referidas, o aplicativo gerará 
+um número de recib o e retornará uma mensagem de confirmação de recebimento para o 
+transmissor, com as seguintes informações:  
+• A identificação do ambiente;  
+• O código 100  e o liter al “Lote recebido com Sucesso”;  
+• O número do recibo, com data e hora local de recebimento da mensag em. 
+ 
+Caso ocorra algum problema de validação, o aplicativo deverá retornar uma 
+mensage m com as seguintes informações:  
+• A identificação do ambiente;  
+• A versão do aplicativo;  
+• O código e a respectiva mensagem de erro (vide Quadros I e Anexo I).  
+ 
+ 
+ 
+ 
+4.1.7.  Descrição do  Processamento do Lote  
+ 
+O processamento de Lote de GNRE recepcionada é realizada pelo Servidor de 
+Processamento de Portal, que consome as mensagens armazenadas na fila de entrada 
+pelo método processar  e faz a validação da forma da mensagem. Caso a forma da  
+mensagem esteja correta, o portal inicia o processamento das guias individualmente, 
+validando as regras de negócios e armazenando o resultado do processamento.  
+ 
+ 
+ 
+ 
+ 
+  
+ 
+ 15  
+4.1.8.  Validação das informações de controle da chamada ao Web Service  
+ 
+O portal validará o cam po versaoDados,  rejeitando o lote recebido em caso de 
+informações inexistentes ou inválidas.  
+ 
+O campo versaoDados contém  a versão do Schema XML da mensagem contida na 
+área de dados, que deve ser utilizado pelo portal na validação do Schema XML do lote.  
+ 
+Os códigos de retorno da validação estão no Anexo I.  
+ 
+4.1.9.  Validação da Área de Dados  
+ 
+a) Validação da forma da área de dados  
+ 
+A validação de forma da área de dados da mensagem é realizada com a aplicação da 
+verificação do Schema do XML. Como a validação do Schema XML é realizada em toda 
+mensagem de entrada, a existência de um erro em uma guia implica na rejeição de todo o 
+lote. 
+ 
+ 
+Quadro I – Validações da forma da mensagem de recepção do lote  
+Código  Mensagem  
+104 Conteúdo do XML de dados inválido!  
+105 O valor para o campo ‘c01_UfFavorecida ’ está inválido! Deve ser um destes 
+valores: [AC, AL, AM, AP, BA, CE, DF, ES, GO, MA, MG, MS, MT, PA, PB, PE, 
+PI, PR, RJ, RN, RO, RR, RS, SC, SE, SP, TO]  
+106 O valor para o campo ‘c20_ufEnderecoEmitente ’ está inválido! Deve ser um  
+destes valores: [AC, AL, AM, AP, BA, CE, DF, ES, GO, MA, MG, MS, MT, PA, 
+PB, PE, PI, PR, RJ, RN, RO, RR, RS, SC, SE, SP, TO]  
+107 O valor para o campo ‘c05_referencia/  ódigo  ’ está inválido! Deve ser um 
+destes valores: [0, 1, 2, 3, 4, 5]  
+108 O valor para  o campo ‘c05_referencia/mes ’ está inválido! Deve ser um destes 
+valores: [01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12]  
+109 O valor para o campo ‘c27_tipoIdentificacaoEmitente ’ está inválido! Deve ser um 
+destes valores: [1, 2]  
+110 O valor para o campo ‘c34_tipoIdentificacaoDestinatario ’ está inválido! Deve ser 
+um destes valores: [1, 2]  
+111 O valor para o campo ‘c39_camposExtras/campoExtra/tipo ’ está inválido! Deve 
+ser um destes valores: [T, N, D]  
+114 O tamanho do valor do campo ‘c15_convenio ’ não deve  ser maior que 30 
+caracteres!  
+115 O tamanho do valor do campo ‘c16_razaoSocialEmitente ’ não deve ser maior que 
+60 caracteres!  
+116 O tamanho do valor do campo ‘c18_enderecoEmitente ’ não deve ser maior que 
+60 caracteres!  
+117 O tamanho do valor do campo ‘c37_razaoSocialDestinatario ’ não deve ser maior 
+que 60 caracteres!  
+118 O tamanho do valor do campo ‘c39_camposExtras/campoExtra/valor ’ não deve  
+ 
+ 16 ser maior que 100 caracteres!  
+119 O valor do campo ‘c15_convenio ’ está inválido. O valor não deve ter o caracte re 
+espaço no início nem no final do texto, bem como não deve haver quebras de 
+linha!  
+120 O valor do campo ‘c16_razaoSocialEmitente ’ está inválido. O valor não deve ter o 
+caractere espaço no início nem no final do texto, bem como não deve haver 
+quebras de linha!  
+121 O valor do campo ‘c18_enderecoEmitente ’ está inválido. O valor não deve ter o 
+caractere espaço no início nem no final do texto, bem como não deve haver 
+quebras de linha!  
+122 O valor do campo ‘c37_razaoSocialDestinatario ’ está inválido. O valor  não deve 
+ter o caractere espaço no início nem no final do texto, bem como não deve haver 
+quebras de linha!  
+123 O valor do campo ‘c02_receita’ está inválido. O valor deve ter 6 caracteres 
+numéricos.  
+124 O valor do campo ‘c25_detalhamentoReceita ’ está inv álido. O valor deve ter 6 
+caracteres numéricos.  
+125 O valor do campo ‘c25_detalhamentoReceita ’ está inválido. O valor deve ter até 4 
+caracteres numéricos, com valor entre ‘1’ e ‘9999 ’ 
+126 O valor do campo ‘c28_tipoDocOrigem ’ está inválido. O valor deve t er 2 
+caracteres numéricos.  
+127 O valor do campo ‘c04_docOrigem ’ está inválido. O valor deve ter entre 1 e 18 
+caracteres numéricos.  
+128 O valor do campo ‘c21_cepEmitente ’ está inválido. O valor deve ter 8 caracteres 
+numéricos.  
+129 O valor do campo ‘c22_t elefoneEmitente ’ está inválido. O valor deve ter entre 6 e 
+11 caracteres numéricos.  
+130 O valor do campo ‘c05_referencia/parcela ’ está inválido. O valor deve ter entre 1 
+e 3 caracteres numéricos, com valor entre ‘1’ e ‘999’. 
+131 O valor do campo ‘c03_idC ontribuinteEmitente/CNPJ ’ está inválido. O valor deve 
+ter 14 caracteres numéricos.  
+132 O valor do campo ‘c35_idContribuinteDestinatario/CNPJ ’ está inválido. O valor 
+deve ter 14 caracteres numéricos.  
+133 O valor do campo ‘c03_idContribuinteEmitente/CPF ’ está inválido. O valor deve 
+ter 11 caracteres numéricos.  
+134 O valor do campo ‘c35_idContribuinteDestinatario/CPF ’ está inválido. O valor 
+deve ter 11 caracteres numéricos.  
+135 O valor do campo ‘c06_valorPrincipal ’ está inválido. O valor deve estar no 
+segu inte formato: ‘[0.00 a 9999999999.99] ’ ou ‘0’. 
+136 O valor do campo ‘c10_valorTotal ’ está inválido. O valor deve estar no seguinte 
+formato: ‘[0.00 a 9999999999.99] ’ ou ‘0’. 
+140 O valor do campo ‘c14_dataVencimento ’ está inválido. O valor deve ser uma dat a 
+válida no formato AAAA -MM-DD, com ano maior ou igual a ‘2000 ’ e menor que 
+‘2100 ’. 
+141 O valor do campo ‘c33_dataPagamento ’ está inválido. O valor deve ser uma data 
+válida no formato AAAA -MM-DD, com ano maior ou igual a ‘2000  e menor que 
+‘2100 ’. 
+143 O valor do campo ‘c17_inscricaoEstadualEmitente ’ está inválido. O valor deve ter 
+de 2 a 16 caracteres numéricos.  
+144 O valor do campo ‘c36_inscricaoEstadualDestinatario ’ está inválido. O valor deve 
+ter de 2 a 16 caracteres numéricos.  
+145 O valor do campo ‘c19_municipioEmitente ’ está inválido. O valor deve ter o  
+ 
+ 17 código do IBGE com 5 caracteres numéricos, sem o código da UF.  
+146 O valor do campo ‘c38_municipioDestinatario ’ está inválido. O valor deve ter o 
+código do IBGE com 5 caracteres numéricos, sem o códi go da UF.  
+147 O valor do campo ‘c05_referencia/ano ’ está inválido. O valor deve ter 4 
+caracteres numéricos maior ou igual a ‘1000 ’. 
+148 O valor do campo ‘c39_camposExtras/campoExtra/  ódigo ’ está inválido. O valor 
+deve ser numérico com o valor máximo de 2 147483647!  
+149 Foi localizado um conteúdo inválido começando com o campo ‘[Nome do 
+campo]’! Ou este campo não existe, ou o(s) seguinte(s) campos devem vir antes 
+dele: [Listas de campos]  
+150 O campo ‘c39_camposExtras ’ só pode ter até 3 campos filhos ( ‘campoExtra ’)! 
+151 O campo ‘[Nome do Campo] ’ está numa posição incorreta! Nenhum campo filho 
+esperado neste ponto.  
+152 O campo ‘[Nome do Campo]’ não deve ter campos filhos!  
+199 Outros erros de validação do XML.  
+ 
+ 
+ 
+b) Validação de regras de negócios do portal  
+ 
+A validação de regra do portal verifica se os campos informados seguem as 
+configurações definidas pelas UF’s no portal. Esta verificação é feita antes de enviar as 
+informações para as UF’s. Serão verificados se os campos obrigatórios estão presentes no 
+XML, bem como se os valores dos campos são válidos.  
+ 
+Abaixo estão as mensagens de validação com seus respectivos códigos e 
+descrições:  
+ 
+Quadro II – Validações das regras de negócios do portal  
+Código  Campo  Descrição  
+201 ufFavorecida  Esta UF não gera GNRE onl ine. 
+202 contribuinteEmitente  -> identificação  -> 
+IE Informe a Inscrição Estadual do emitente se 
+inscrito na UF favorecida ou o Tipo de 
+Identificação se não inscrito.  
+203 contribuinteEmitente  -> identificação  -> 
+CNPJ  CNPJ do contribuinte emitente inválid o! 
+204 contribuinteEmitente  -> identificação  -> 
+CPF CPF do contribuinte emitente inválido!  
+205 Item -> receita  A UF favorecida não gera GNRE para a Receita 
+informada.  
+206 contribuinteEmitente  Informe a identificação do contribuinte emitente!  
+207 contri buinteEmitente  -> identificação  -> 
+CNPJ   
+contribuinteEmitente  -> identificação  -> 
+CPF Informe o CNPJ ou CPF do contribuinte 
+emitente!  
+208 contribuinteEmitente  -> razaoSocial  Informe a Razão Social do emitente!  
+209 contribuinteEmitente  -> endereco  Informe  o endereço do emitente!  
+210 contribuinteEmitente  -> uf Informe a UF do Endereço do emitente!  
+211 contribuinteEmitente  -> municipio  Informe o código do Município do emitente!  
+212 item -> detalhamentoReceita  O Detalhamento da Receita informado não é 
+usad o pela Receita informada para a UF 
+favorecida!  
+213 item -> detalhamentoReceita  A Receita informada exige um Detalhamento!  
+214 item -> produto  O Produto informado não é usado pela Receita  
+ 
+ 18 informada na UF favorecida!  
+215 item -> produto  A Receita informad a exige um Produto!  
+216 item -> documento Origem  Documento de Origem não informado!  
+217 item -> documento Origem  O Documento de Origem informado não é 
+usado pela Receita informada na UF 
+favorecida!  
+218 Item -> documentoOrigem@tipo  Tipo de Documento de Ori gem não informado!  
+219 item -> documentoOrigem@tipo  
+e 
+item -> documentoOrigem  Tipo de Documento de Origem  e Documento de 
+Origem não informados  
+220 item -> referencia  -> periodo  Informe o período de apuração!  
+221 item -> referencia  -> mes Informe o mês de referência!  
+222 item -> referencia  -> ano Informe o ano de referência!  
+223 item -> referencia  -> parcela  Informe a parcela!  
+224 item -> dataVencimento  Informe a Data de Vencimento!  
+225 dataPagamento  Informe a Data de Pagamento!  
+226 dataPagamento  A Data de Pagamento deve ser maior ou igual a 
+Data Atual!  
+227 item -> <valor  tipo=”11”>  Informe o Valor Principal!  
+228 item -> <valor  tipo=”22”>  Informe o Valor Total!  
+229 item -> <valor  tipo=”11”>  ou item -> 
+<valor  tipo=”22”>  Informe o Valor Principal ou  o Valor Total!  
+230 item -> contribuinteDestinatario  -> 
+identificação -> IE Informe a Inscrição Estadual do destinatário se 
+inscrito na UF ou o Tipo de Identificação se não 
+inscrito!  
+231 item -> contribuinteDestinatario  -> 
+identificação  -> CNPJ  CNPJ do c ontribuinte destinatário inválido!  
+232 item -> contribuinteDestinatario  -> 
+identificação  -> CPF CPF do contribuinte destinatário inválido!  
+233 item -> contribuinteDestinatario  Informe a identificação do destinatário!  
+234 item -> contribuinteDestinatario  -> 
+identificação  -> CNPJ  ou  
+item -> contribuinteDestinatario  -> 
+identificação  -> CPF Informe o CNPJ ou CPF do destinatário!  
+235 item -> contribuinteDestinatario  -> 
+razaoSocial  Informe a razão social do destinatário!  
+236 item -> contribuinteDestinatario  -> 
+município  Informe o código do município do destinatário!  
+237 item -> contribuinteDestinatario  -> 
+identificacao  A informação do contribuinte destinatário não é 
+obrigatória para a receita informada. Caso 
+informe o campo item -> 
+contribuinteDestinatario , o campo ‘item -> 
+contribuinteDestinatario -> identificação’  
+também deve ser informado!  
+238 item -> camposExtras  -> campoExtra  O Campo Extra ‘[Titulo do Campo] ’ (Código: 
+‘[Código do Campo] ’) deve ser informado!  
+239 item -> camposExtras  -> campoExtra  Valor numérico do Campo Extra ‘[Titulo do 
+Campo] ’ (Código: ‘[Código do Campo] ’) inválido!  
+240 item -> camposExtras  -> campoExtra  Data do Campo Extra ‘[Titulo do Campo] ’ 
+(Código: ‘[Código do Campo] ’) inválida!  
+241 item -> camposExtras  -> campoExtra  O Campo Ex tra ‘[Titulo do Campo] ’ (Código: 
+‘[Código do Campo] ’) deve ter no máximo “ + 
+campoAdicional.getTamanhoMaximo() + “ 
+caracteres!  
+242 item -> camposExtras  -> campoExtra  O Campo Extra ‘[Titulo do Campo] ’ (Código: 
+‘[Código do Campo] ’) foi informado com o tipo 
+incorreto!   
+ 
+ 19 243 item -> camposExtras  -> campoExtra  O Campo Extra ‘[Titulo do Campo] ’ (Código: 
+‘[Código do Campo] ’) deve ser informado!  
+244 item -> receita  Informe a Receita!  
+245 contribuinteEmitente  -> identificação  Tipo do documento de identificação do emitente 
+informado difere do documento informado!  
+246 item -> contribuinteDestinatario  -> 
+identificacao  Tipo do documento de identificação do 
+destinatário informado difere do documento 
+informado!  
+247 contribuinteEmitente  -> municipio  Código do município do emitente não 
+cadastrado!  
+248 c38 item -> contribuinteDestinatario  -> 
+municipio  Código do município do destinatário não 
+cadastrado para a UF favorecida!  
+249 ufFavorecida  Serviço da UF indisponível temporariamente no 
+período de [Data/Hora Inicio] a [Dat a/Hora 
+Final]  
+250 item -> receita  Serviço da UF indisponível temporariamente  
+para esta receita,  no período de [Data/Hora 
+Inicio] a [Data/Hora Final]  
+251 contribuinteEmitente  -> identificação  -> 
+IE A UF inf ormada esta em contingencia. A 
+Inscrição Estadual  não poderá ser informada, 
+apenas o CNPJ ou CPF do emitente.  
+252 item -> contribuinteDestinatario  -> 
+identificação -> IE A UF informada esta em contingencia. A 
+Inscrição Estadual não poderá ser informada, 
+apenas o CNPJ ou CPF do destinatário.  
+253 item -> referencia  Referência do tributo não informada!  
+254 item -> referencia  -> ano O ano de referência não pode ser menor que o 
+quinto ano anterior ao atual!  
+255 item -> convenio  Convênio não informado!  
+256 item -> camposExtras  -> campoExtra  O Campo Extra ‘[Titulo do Campo]’ (Código: 
+‘[Código do Campo]’) deve ter 44 dígitos!  
+ 
+257 item -> camposExtras  -> campoExtra  Dígito verificador inválido do  Campo Extra 
+‘[Titulo do Campo]’ (Código: ‘[Código do 
+Campo]’)!  
+ 
+258 item -> camposExtras  -> campoExtra  Código da UF inválido no  Campo Extra ‘[Titulo 
+do Campo]’ (Código: ‘[Código do Campo]’)!  
+ 
+259 item -> camposExtras  -> campoExtra  CNPJ do emitente inválido  no Campo Extra 
+‘[Titulo do Campo]’ (Código: ‘[Código do 
+Campo]’)!  
+ 
+260 item -> camposExtras  -> campoExtra  Modelo do documento eletrônico inválido  no 
+Campo Extra ‘[Titulo do Campo]’ (Código: 
+‘[Código do Campo]’)!  
+ 
+261 item -> <valor  tipo=”11”>  Valor principal não pode ser maior que R$ 
+999.999.999,99!  
+262 item -> <valor tipo=”21”>  Valor total não pode ser maior qu e R$ 
+999.999.999,99!  
+263 dataPagamento  
+item -> dataVencimento  Data inválida!  
+264 dataPagamento  
+item -> dataVencimento  O ano não pode ser superior a 2099!  
+265 dataPagamento  
+item -> dataVencimento  O ano não pode ser inferior a 2000.  
+266 item -> <valor  tipo=”11”>  Valor principal não pode ser igual a R$ 0,00!  
+267 item -> <valor tipo=”21”  Valor total não pode ser igual a R$ 0,00!   
+ 
+ 20 268 item -> receita  A receita 10005 -6 só está habilitada nesta UF 
+para empresas de remessas expressas.  
+269 item -> receita  A receita 10005 -6 não está habilitada nesta UF 
+para empresas de remessas expressas.  
+270 contribuinteEmitente  -> endereco  O Endereço do emitente não deve possuir 
+caracteres inválidos (Ex: TAB, etc)!  
+271 contribuinteEmitente  -> razaoSocial  A razão social do em itente não deve possuir 
+caracteres inválidos (Ex: TAB, etc)!  
+272 item -> contribuinteDestinatario  -> 
+razaoSocial  A razão social do destinatário não deve possuir 
+caracteres inválidos (Ex: TAB, etc)!  
+273 Item GNRE Simples não pode ter a quantidade de 
+itens  maior que 1.  
+274 item -> receita  GNRE Multiplos Documentos de Origem não 
+pode conter itens com receitas diferentes.  
+275 item -> receita  GNRE Multiplos Documentos de Origem não 
+pode conter itens com tipos de documentos de 
+origem diferentes.  
+276 item -> receita  GNRE Multiplos Documentos de Origem não 
+pode conter itens com documentos de origem 
+iguais.  
+277 item -> receita  GNRE Multiplas Receitas não pode ter mais de 
+uma receita igual com o mesmo documento de 
+origem.  
+278 item -> receita  GNRE Multiplas Rece itas não pode ter mais de 
+uma receita igual com o mesmo periodo de 
+referência.  
+279 item -> <valor tipo=”12”>  Valor Principal do Fecp não informado!  
+280 item -> <valor tipo=” 22”> Valor Total do Fecp não informado!  
+281 item -> <valor tipo=”12”>  
+item -> <valor tipo=”22”>  Deve -se informar ou o Valor Principal do Fecp 
+ou o Valor Total do Fecp!  
+282 item -> <valor tipo=”11”>  
+item -> <valor tipo=”12”>  Se informado o Valor Principal do tributo, deve -
+se informar o Valor Principal do Fecp!  
+283 item -> <valor tipo =”21”> 
+item -> <valor tipo=” 22”> Se informado o Valor Total do tributo, deve -se 
+informar o Valor Total do Fecp!  
+284 item -> <valor tipo=”12”>  Valor principal do Fecp não pode ser maior que 
+R$ 999.999.999,99!  
+285 item -> <valor tipo=”22”>  Valor total do F ecp não pode ser maior que R$ 
+999.999.999,99!  
+286 item -> <valor tipo=”12”>  Valor principal do Fecp não pode ser igual a R$ 
+0,00!  
+287 item -> <valor tipo=”22”>  Valor total do Fecp não pode ser igual a R$ 
+0,00!  
+288 ufFavorecida  UF favorecida não está com  a versão ‘%s’ do 
+XML de dados habilitada.  
+289 <TDadosGNRE versao="2.00">  XML de dados não é válido para a versão 
+informada.  
+290 valorGNRE  O valor da GNRE diverge do somatório dos 
+valores dos itens  
+291 dataPagamento  
+ A UF favorecida está em contingência . Neste 
+caso, a data de pagamento deve estar dentro 
+do mês atual.  
+292 dataPagamento  A data de pagamento não pode ser maior que a 
+data de vencimento.  
+293 dataPagamento  A data de pagamento não poder ser maior que 
+a data de vencimento (menor data de 
+vencime nto dos Pagamentos da Guia).  
+294 tipoGnre  Para Guias do tipo Múltiplos Documentos de 
+Origem, não podem existir mais de um  
+ 
+ 21 pagamento com o mesmo tipo de Documento 
+de Origem, mesmo número e a mesma Receita.  
+295 dataPagamento  
+item -> dataVencimento  A data d e vencimento deve ser igual à data de 
+validade  
+296 Item -> referencia -> ano  O Ano de Referência deve ser o ano corrente, 
+quando a UF favorecida está em contingência  
+297 Item -> referencia -> mes  O Mês de Referência deve ser o mês corrente, 
+quando a UF f avorecida está em contingência  
+298 Item -> documentoOrigem  Chave do documento eletrônico inválida. A 
+chave deve ter 44 dígitos!  
+299 Item -> documentoOrigem  Modelo da chave do documento eletrônico 
+inválido  
+300 Item -> documentoOrigem  Chave do documento e letrônico inválida  
+301 Item -> documentoOrigem  DUIMP - DOCUMENTO ÚNICO DE 
+IMPORTAÇÃO inválido!  
+302 Item -> documentoOrigem  Valor do documento de origem inválido para o 
+tipo informado!  
+303 tipoGnre  O Tipo 'Múltiplos Doc. de Origem' não está 
+habilitado pa ra a Receita '%s', na UF '%s'  
+304 tipoGnre  O Tipo ‘Múltiplas Receitas ’ não está habilitado 
+para a Receita ‘%s’, na UF ‘%s’ 
+305 Consulta -> tipoConsulta  O tipo da consulta não foi informado  
+306 Consulta -> codBarras  O código de barras não foi informado  
+307 Consulta -> codBarras  Código de barras inválido  
+308 Consulta -> numControle  Número de controle não informado  
+309 Consulta -> numControle  Número de controle deve ter 16 dígitos  
+ 
+ 
+ 
+Quadro III – Retorno das UF’s  
+Código  Campo  Descrição  
+700 [nome do cam po] Guia invalidada pela UF  
+701  Erro na validação do retorno da UF  
+702  Guia invalidada pela UF sem motivo informado  
+703  Falha na comunicação com a UF  
+704  Mensagem de erro da UF  
+705  UF sem endereço do serviço cadastrado  
+706  Guia invalidada devid o à UF estar em 
+contingência  
+707  Guia invalidada pela UF. Serão feitas novas 
+tentativas de processamento. Favor consultar o 
+Lote em até XX minutos.  
+708  UF não retornou o XML  
+709  Guia não localizada  
+ 
+ 
+ 
+4.1.10.  Final do Processamento do Lote  
+ 
+O resultado do p rocessamento do lote será disponibilizado no portal e conterá o 
+resultado da validação de cada GNRE contida no lote.  
+Para verificar o resultado do processamento deverá ser utilizado o Web Service  
+GnreResultadoLote . 
+ 

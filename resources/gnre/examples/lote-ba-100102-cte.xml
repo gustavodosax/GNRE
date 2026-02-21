@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TLote_GNRE xmlns="http://www.gnre.pe.gov.br" versao="2.00">
+  <guias>
+    <TDadosGNRE versao="2.00">
+      <ufFavorecida>BA</ufFavorecida>
+      <tipoGnre>0</tipoGnre>
+      <contribuinteEmitente>
+        <identificacao>
+          <CNPJ>12345678000199</CNPJ>
+          <IE>12345678</IE>
+        </identificacao>
+        <razaoSocial>DIAS &amp; DIAS LTDA</razaoSocial>
+        <endereco>Rua Exemplo, 123</endereco>
+        <municipio>11606</municipio>
+        <uf>BA</uf>
+        <cep>40000000</cep>
+        <telefone>71999999999</telefone>
+      </contribuinteEmitente>
+      <itensGNRE>
+        <item>
+          <receita>100102</receita>
+          <documentoOrigem tipo="23">35260212345678000199570010000012341000012345</documentoOrigem>
+          <referencia>
+            <periodo>0</periodo>
+            <mes>02</mes>
+            <ano>2026</ano>
+          </referencia>
+          <dataVencimento>2026-02-28</dataVencimento>
+          <valor tipo="11">150.00</valor>
+        </item>
+      </itensGNRE>
+      <valorGNRE>150.00</valorGNRE>
+    </TDadosGNRE>
+  </guias>
+</TLote_GNRE>

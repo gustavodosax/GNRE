@@ -1,0 +1,94 @@
+{
+  "name": "gnre-local-rules",
+  "version": "2026.02.21",
+  "rules": [
+    {
+      "uf": "BA",
+      "receita": 100102,
+      "scenario": "cte",
+      "document_origin_type": 23,
+      "required_fields": [
+        "document_origin_key",
+        "value"
+      ],
+      "validation": {
+        "document_origin_key": {
+          "type": "string",
+          "regex": "^\\d{44}$",
+          "len": 44
+        },
+        "value": {
+          "type": "numeric",
+          "min": 0.01
+        }
+      },
+      "prefill_map": {
+        "document_origin_type": 23
+      },
+      "extra_fields_schema": [],
+      "require_destinatario": "N"
+    },
+    {
+      "uf": "PE",
+      "receita": 100102,
+      "scenario": "cte",
+      "document_origin_type": 24,
+      "required_fields": [
+        "document_origin_key",
+        "value"
+      ],
+      "validation": {
+        "document_origin_key": {
+          "type": "string",
+          "regex": "^\\d{44}$",
+          "len": 44
+        },
+        "value": {
+          "type": "numeric",
+          "min": 0.01
+        }
+      },
+      "prefill_map": {
+        "document_origin_type": 24
+      },
+      "extra_fields_schema": [],
+      "require_destinatario": "N",
+      "notes": "Manual PE 100102: CHAVE DO DFe (codigo 24), multiplos documentos origem = Sim"
+    },
+    {
+      "uf": "PE",
+      "receita": 100099,
+      "scenario": "icms_st",
+      "document_origin_type": 22,
+      "required_fields": [
+        "document_origin_key",
+        "value"
+      ],
+      "validation": {
+        "document_origin_key": {
+          "type": "string",
+          "regex": "^\\d{44}$",
+          "len": 44
+        },
+        "value": {
+          "type": "numeric",
+          "min": 0.01
+        }
+      },
+      "prefill_map": {
+        "document_origin_type": 22
+      },
+      "extra_fields_schema": [],
+      "require_destinatario": "N",
+      "allowed_document_origin_types": [
+        4,
+        5,
+        6,
+        18,
+        22,
+        25
+      ],
+      "notes": "Manual PE 100099: DI, DMI, DSI, DIRE, CHAVE NFe, DUIMP"
+    }
+  ]
+}

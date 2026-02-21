@@ -1,0 +1,401 @@
+ 
+ 
+ 
+Projeto GNRE Online  
+ 
+ 
+Manual de Integração – Web Service  de Lote  
+Padrões Técnicos de Comunicação  
+ 
+ 
+ 
+Versão 2.11 
+junho  / 2024 
+ 
+ 
+ 
+  
+ Índice    ii Controle de Versões  
+ 
+Versão Data  
+ 
+2.00 09/07/2018   
+Geração de guias com múltiplos documentos de origem e múltiplas receita s - Projeto 
+Nacional – criação a versão 2.0 do GNRE  
+ 
+2.01 15/04/2019  
+Adição do código 156 na tabela de Códigos das Mensagens de Retorno da Recepção 
+(Validação Inicial das Mensagens).  
+ 
+2.02  15/07/2019  
+ Correção da informação do XML de Lote ( ítem 4.1.1 ) com a adição do atributo “versao ” na 
+tag “TLote_GNRE ”. 
+ 
+2.03    18/09/2020  
+ Adição dos novos valores possíveis, na tag <valorExigido> do retorno do serviço de consulta 
+de configurações das UF’s.  
+ 
+2.04  05/02/2021  
+ Nova situação de processamento de Lote  (Quadro IV – Situações do processamento do 
+lote).  
+ Alteração do s chema "lote_gnre_result_v2.00.xsd " para adicionar novo valor para o campo 
+<situacaoGuia> . 
+ Novo status no “Quadro III – Retorno das UF’s”.  
+ 
+2.05  16/03/2021  
+ Atualização do serviço GnreResultadoLote , adicionando a p ossibilidade de obter o PDF com 
+as Guias processadas com sucesso do Lote . Item 4.2  
+ Alteração no schema “ lote_gnre_consulta_v1.00.xsd ”. 
+ 
+2.06 07/06/2021  
+ Adicionada o Item e, na seção 3.2.1, tratamento de caracteres especiais.  
+ 
+ 28/06/2021  
+ Atualização do serviço GnreResultadoLote , adicionando a possibilidade de obter o  Arquivo 
+de Pagamento das Guias. Item 4.2.  
+ 
+ 
+2.07  30/06/2021  
+ Atualização do protocolo de comunicação com o Portal GNRE. Item 3.2.3.  
+ Novo  serviço de consulta de GNRE. Itens 4.4 e 4.5.  
+  
+ 
+  
+ Índice    iii 2.08  08/03/2022  
+ Inclusão da possibilidade de obter as notícias vigentes publicadas no Portal GNRE, através 
+do web service de consulta do resultado do processamento do Lote. Item 4.2.  
+ 
+2.09  11/07/2022  
+ Inclusão das tags <tiposGnre> e <tiposGn reDaUF>  no serviço de consulta de configurações.  
+ Item 4.3  
+ 
+2.10  16/01/2024  
+ Inclusão de PIX como forma de pagamento de GNRE.  
+ Retorno da geração de GNRE, com o “copia e cola”, item 4.2.2.  
+ Retorno da consulta de GNRE, com os dados do pagamento  via PIX , item 4.5.2.  
+ 
+2.11  13/06/2024  
+Alteração no Número de Recibo do Lote. Ite ns 4.1.2  e 4.2.1.  
+ Obs: Arquivos de schema (.xsd)  alterados:  
+lote_gnre_consulta_v.1.00.xsd  
+lote_gnre_result_v2.00.xsd  
+lote_gnre_recibo_v1.00.xsd  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  
+ Índice    iv  
+ 
+ 
+Índice  
+Índice  iv 
+1. Introdução  1 
+2. Considerações Iniciais  2 
+2.1. Objetivos do Projeto  ................................ ................................ ................................ ..........  2 
+2.2. Descrição Simplificada do Modelo Oper acional  ................................ .............................  2 
+3. Arquitetura de Comunicação com Contribuinte  3 
+3.1. Modelo Conceitual  ................................ ................................ ................................ .............  3 
+3.2. Padrões Técnicos  ................................ ................................ ................................ ...................  4 
+3.2.1.  Padrão de Documento X ML ................................ ................................ ................................ .... 4 
+3.2.2.  Padrão de Comunicação  ................................ ................................ ................................ . 5 
+3.2.3.  Padrão de Certificado Digital  ................................ ................................ ..........................  6 
+3.2.4.  Resumo dos Padrões Técnicos  ................................ ................................ .....................  6 
+3.3. Modelo Operacional  ................................ ................................ ................................ ...........  7 
+3.3.1.  Serviços Síncronos  ................................ ................................ ................................ .........  7 
+3.3.2.  Serviços Assíncronos  ................................ ................................ ................................ ..... 8 
+3.4. Padrão de Mensagens dos Web Services  ................................ ................................ ....... 9 
+3.4.1.  Informação de Controle e Área de Dados das Mensagens  ................................ ....... 10 
+3.4.2.  Validação da Estrutura XML das Mensagens dos Web Services  .............................  10 
+3.4.3.  Schemas XML das Mensagens dos Web Services ................................ .....................  11 
+4. Web Service s 11 
+4.1. Web Service  – GnreRecepcaoLote  ................................ ................................ .................  12 
+4.1.1.  Leiaute Mensagem de Entrada  ................................ ................................ .....................  12 
+4.1.2.  Leiaute Mensagem de Retorno ................................ ................................ .....................  13 
+4.1.3.  Descrição  do Processo de Recepção de Lotes  ................................ ..........................  13 
+4.1.4.  Validação da Transmissão  ................................ ................................ ............................  13 
+4.1.5.  Validação Inicial da Mensagem no Web Service  ................................ ........................  14 
+4.1.6.  Geração da Resposta com o Recibo  ................................ ................................ ...........  14 
+4.1.7.  Descrição do Processamento do Lote  ................................ ................................ ........  14 
+4.1.8.  Validação das informações de controle da chamada ao Web Service  ....................  15 
+4.1.9.  Validação da Área de Dados  ................................ ................................ .........................  15 
+4.1.10.  Final do Processamento do Lote  ................................ ................................ .............  21 
+4.2. Web Service  – GnreResultadoLote  ................................ ................................ ................  22 
+4.2.1.  Leiaute Mensagem de Entrada  ................................ ................................ .....................  22 
+4.2.2.  Leiaute Mensage m de Retorno ................................ ................................ .....................  23 
+4.2.3.  Descrição do Processo de Resultado do Lote  ................................ ...........................  24 
+4.2.4.  Validação da Transmissão  ................................ ................................ ............................  25 
+4.2.5.  Validação Inicial da Mensagem no Web Service  ................................ ........................  25 
+4.2.6.  Validação das informações de controle  ................................ ................................ ...... 25 
+4.2.7.  Validação da Área de Dados  ................................ ................................ .........................  25 
+4.3. Web Service – GnreConfigUF  ................................ ................................ .........................  26 
+4.3.1.  Leiaute Mensagem  de Entrada  ................................ ................................ .....................  26 
+4.3.2.  Leiaute Mensagem de Retorno ................................ ................................ .....................  27 
+4.3.3.  Descrição do Processo de Consulta da Configuração da UF  ................................ ... 29 
+4.3.4.  Validação da Transmissão  ................................ ................................ ............................  29 
+4.3.5.  Validação Inicial da Mensagem no Web Service  ................................ ........................  30 
+4.3.6.  Validação das informações de controle  ................................ ................................ ...... 30 
+4.4. Web Service – GnreLoteRecepcaoConsulta  ................................ ................................ ............  30  
+ 
+ 1 1. Introdução  
+ 
+Este documento tem por objetivo definir as especificações e critérios técnicos necessários 
+para a integração entre o Portal da GNRE Online e os sistemas de informações das empresas 
+emissoras de GNRE.  
+  
+ 
+ 2 2. Considerações Iniciais  
+ 
+O Projeto GNRE  Online está sendo desenvolvido, de forma integrada, pelas Secretarias de 
+Fazenda dos Estados e STI/SEFAZ -PE, a partir da apresentação da versão 1.00 . 
+ 
+2.1. Objetivos do Projeto  
+ 
+O Projeto GNRE Online tem como objetivo a implantação de um modelo nacional de 
+recolhimento eletrônico que venha substituir a sistemática atual de validação e emissão 
+centralizada da GNRE. Neste documento serão descritos como ficarão estruturados os 
+serviços da GNRE Online, as responsabilidades de cada agente neste sistema e as principa is 
+funcionalidades a serem implementadas.  
+ 
+2.2. Descrição Simplificada do Modelo Operacional  
+ 
+O Portal GNRE Online permite aos contribuintes gerar a Guia Nacional de Recolhimento 
+de Tributos Estaduais – GNRE – um documento de uso habitual por todos os contribu intes que 
+realizam operações de vendas interestaduais sujeitas à substituição tributária.  
+ 
+As funcionalidades do Portal são:  
+ Gerar Guia Online  Individual, Gerar Guia com Múltiplos Documentos de Origem ou 
+Gerar Guia com Múltiplas Receitas ; 
+ Consultar Guia On line e Consultar Guia por Documento de Origem ; 
+ Pagamento entre sites (Portal e Bancos);  
+ Gerar  (Processar)  Lote de GNRE ; 
+ Processar Lote de consulta de GNRE;  
+ Consultar Lote  de geração de GNRE e de consulta de GNRE ; 
+ Gerar XML  de Lote  de GNRE ; 
+ Abrir XML  de Lot e de GNRE ; 
+ Pagamento em Lote;  
+ Consulta de c onfiguração da Guia para cada UF;  
+ Consultar Receitas/Detalhamentos de Receita/Produtos/Tipos de Documento de 
+Origem/ Bancos arrecadadores de cada UF.   
+ 
+ 3  
+3. Arquitetura de Comunicação com Contribuinte  
+3.1. Modelo Conceitua l 
+ 
+O portal do GNRE Online irá dispon ibilizar os seguintes serviços:  
+  
+1) Consulta de Regras de Preenchimento;  
+2) Recepção de Lote  de GNRE ; 
+3) Consulta do Processamento de Lote  de GNRE ; 
+4) Recepção de Lote de consulta de GNRE;  
+5) Consulta do processamento de Lote de cons ulta de GNRE;  
+ 
+Para cada serviço oferecido existirá um Web Service  específico. O fluxo de comunicação é 
+sempre iniciado pelo aplicativo da empresa (Banco ou Empresa Courier ) através do envio de 
+uma mensagem ao Web Service  com a solicitação do serviço desej ado.  
+O Web Service  sempre devolve uma mensagem de resposta confirmando o recebimento 
+da solicitação de serviço ao aplicativo do contribuinte na mesma conexão.  
+Os serviços podem ser síncronos ou assíncronos em função da forma de processame nto 
+da solicitaç ão de serviços:  
+  
+a) Serviços síncronos  – o processamento da solicitação de serviço é concluído na 
+mesma conexão, com a devolução de uma mensagem com o resultado do 
+processamento do serviço solicitado;  
+ 
+b) Serviços assíncronos  – o processamento da solicitação d e serviço não é concluído 
+na mesma conexão, havendo a devolução de uma mensagem de resposta com um 
+recibo que apenas confirma o recebimento da solicitação de serviço. O aplicativo do 
+contribuinte deverá realizar uma nova conexão para consultar o resultado do 
+processamento do serviço solicitado anteriormente.  
+  
+O diagrama a seguir ilustra o fluxo conceitual de comunicação entre o aplicativo da 
+empresa e o Portal da GNRE:  
+  
+ 
+ 
+ 
+ 
+ 
+ 
+  
+ 
+ 
+ 
+ 
+ 
+ 
+  Empresa  Portal GNRE  
+Threads  Fluxo de 
+Comunicação  HTTPS  
+GNREs  Cliente GNRE  
+Aplicativo  Web Services  
+Serviços 
+Síncronos  
+Serviços 
+Assíncronos   
+ 
+Aplicação 
+GNRE  Transações  
+ 
+GNREs   
+ 
+ 4 3.2. Padrões Técnicos  
+3.2.1.  Padrão de Documento XML  
+ 
+a) Padrão de Codificação  
+  
+A especificação do documento XML adotada é a recomendação W3C para XML 1.0, disponível 
+em www.w3.org/TR/REC -xml e a codificação dos caracteres será em UTF -8, assim todos os 
+documentos XML serão iniciados com  a seguinte declaração:  
+ 
+<?xml version= ”1.0” encoding= ”UTF-8”?>  
+  
+ 
+b) Declaração namespace  
+  
+A declaração de namespace da GNRE deverá ser realizada no elemento raiz de cada 
+documento XML como segue:  
+  
+<TLote_GNRE xmlns= ”http://www.gnre.pe.gov.br ”> (exemplo para o XML de Lote de G NRE) 
+  
+Não é permitida a utilização de prefixos de namespace .  
+Essa restrição visa oti mizar o tamanho do arquivo XML, e evitar problemas na leitura do XML.  
+  
+Assim, ao invés da declaração:  
+ 
+<Tlote_GNRE xmlns: ns=”http://www.gnre.pe.gov.br”> ( exemplo para o  XML de Lote de GNRE,  com 
+prefixo ns) deverá ser adotado a declaração:  
+  
+<Tlote_GNRE xmlns=”http:// www.gnre.pe.gov.br”>  
+ 
+ 
+c) Otimização na montagem do arquivo  
+  
+Na geração do arquivo XML de Lote da GNRE, excetuados os campos identificados como 
+obrigatórios  no modelo, não deverá ser incluída a TAG de campo com conteúdo zero (para 
+campos tipo numérico) ou vazio (para campos tipo caractere).  
+  
+Para reduzir o tamanho final do arquivo XML de Lote da GNRE alguns cuidados de 
+programação deverão ser assumidos:  
+• Não incluir “zeros não significativos ” para campos numéricos;  
+• Não incluir “espaços ” no início ou no final de campos numéricos e alfanuméricos;  
+• Não incluir comentários no arquivo XML;  
+• Não incluir anotação e documentação no arquivo XML (TAG annotation e TAG  
+documentation);  
+• Não incluir caracteres de formatação no arquivo XML ( “line-feed ”, “carriage return ”, 
+“tab” e caractere de “espaço ” entre as TAGs).   
+ 
+ 5  
+  
+d) Validação de Schema  
+Para garantir minimamente a integridade das informações prestadas e a correta 
+form ação dos arquivos XML, a empresa deverá submeter o arquivo de Lote da GNRE e as 
+demais mensagens XML para validação pelo Schema do XML (XSD – XML Schema Definition), 
+disponibilizado pelo Portal GNRE antes de seu envio.  
+ 
+ 
+e) Tratamento de caracteres especiais no texto de XML  
+Todos os textos de um documento XML (ex Razão Social e Endereço) passam por uma 
+análise do “parser” específico da linguagem. Alguns caracteres afetam o funcionamento 
+deste “parser”, ocasionando erro no processamento da GNRE.  
+Então, tais car acteres devem ser substituídos por seu código de “escape” correspondente.  
+ 
+Os caracteres que afetam o “parser” são:  
+Caractere  Código  
+>   (sinal de maior)  &gt;  
+<   (sinal de menor)  &lt; 
+&  (e-comercial)  &amp;  
+“   (aspas)  &quot;  
+‘    (apóstrofo)  &apos;  
+ 
+  
+ 
+   
+3.2.2.  Padrão de Comunicação  
+ 
+A comunicação será baseada em Web Services  disponibiliza dos pelo Portal da 
+GNRE Online.  
+  
+O meio físico de comunicação utilizado será a Internet, com o uso do protocolo SSL, 
+com autenticação mútua, que além de garantir um du to de comunicação seguro na 
+Internet, permite a identificação do servidor e do cliente através de certificados digitais, 
+eliminando a necessidade de identificação do usuário através de nome ou código de 
+usuário e senha.  
+  
+O modelo de comunicação segue o p adrão de Web Services  definido pelo WS -I Basic 
+Profile.  
+  
+A troca de mensagens entre os Web Services  do ambiente do Portal da GNRE Online 
+e o aplicativo da empresa será realizada no padrão SOAP versão 1.2, com troca de 
+mensagens XML no padrão Style/Encondi ng: Document/Literal.  
+  
+ 
+ 6 A chamada de diferentes Web Services  é realizada com o envio de uma mensagem 
+XML através do parâmetro gnreDadosMsg .  
+  
+A versão do leiaute da mensagem XML contida no parâmetro gnreDadosMsg será 
+informada no elemento versaoDados do t ipo string localizado no elemento gnreCabecMsg 
+do SOAP Header.  
+ 
+3.2.3.  Padrão de Certificado Digital  
+ 
+O certificado digital utilizado no Projeto GNRE Online será emitido por Autoridade 
+Certificadora credenciada pela Infraestrutura de Chaves Públicas Brasileira – ICP-Brasil, 
+tipo A1 ou A3, devendo conter o CNPJ da pessoa jurídica titular do certificado digital no 
+campo otherName OID =2.16.76.1.3.3.  
+  
+Os certificados digitais serão exigidos durante a transmissão das mensagens entre o 
+aplicativo da empresa e o Porta l da GNRE Online. O certificado digital utilizado para 
+identificação do aplicativo do contribuinte deverá conter o CNPJ do responsável pela 
+transmissão das mensagens, que não será necessariamente o CNPJ da empresa 
+emissora da GNRE, devendo ter a extensão E xtended Key Usage com permissão de 
+“Autenticação Cliente ”. 
+ 
+3.2.4.  Resumo dos Padrões Técnicos  
+  
+A tabela a seguir resume os principais padrões de tecnologia utilizados:  
+ 
+Característica  Descrição  
+Web Services  Padrão definido pelo WS -I Basic Profile 1.1 
+(http://www.ws -i.org/Profiles/BasicProfile -1.1-2004 -08-
+24.html ). 
+Meio lógico de comunicação  Web Services  disponibilizados pelo Portal da GNRE 
+Online  
+Meio físico de comunicação  Internet  
+Protocolo Internet  TLS 1.2 , com autenticação mútua através de 
+certificados digitais , nas seguintes configurações:  
+TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384  
+TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256  
+*a partir de  02/07/2021 no ambiente de homologação e 13/07/2021  
+no ambiente de produção.  
+Padrão de troca de mensagens  SOAP versão 1.2.  
+Padrão da mensagem  XML no padrão Style/Encoding: Document/Literal.  
+Padrão de certificado digital  X.509 versão 3, emitido por Autoridade Certificadora 
+credenciada pela Infra -estrutur a de Chaves Públicas 
+Brasileira – ICP-Brasil, do tipo A1 ou A3, devendo 
+conter o CNPJ do proprietário do certificado digital.  
+Utilizar o certificado digital do responsável pela 
+transmissão.  
