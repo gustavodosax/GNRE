@@ -1,6 +1,6 @@
 *.log
 .DS_Store
-# .env included in repo per user request
+.env
 .env.backup
 .env.production
 .phpactor.json
